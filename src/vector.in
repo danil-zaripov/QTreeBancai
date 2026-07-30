@@ -252,9 +252,6 @@ vcooTraverse(r, nlen, ssize, p) >< [] =>
 BTreeFromCoordinateList(r) >< (nlen, ssize, coo) =>
   vcooTraverse(r, nlen, ssize, 0) ~ coo;
 
-vcooTraverseList(r, 5, 4, 0) ~ [(0, 0), (1, 1), (2, 1)];
-r;
-
 // BTreeFromCoordinateList END
 
 // SparseVector(length, nvals, ssize, tree)

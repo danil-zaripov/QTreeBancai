@@ -1,4 +1,14 @@
 
+sub functionAgent {
+    my $r = qr/\%(\w+)/;
+    if (m/$r/) {
+        s/$r/(w, $1(w))/g;
+        print;
+    } else {
+        print;
+    }
+}
+
 sub createAgents {
     my $r = qr/(?<!\w)(False|True|Dummy|Eraser|None)(?!\()/;
     if (m/$r/) {
@@ -9,4 +19,4 @@ sub createAgents {
     }
 }
 
-&createAgents;
+&functionAgent;

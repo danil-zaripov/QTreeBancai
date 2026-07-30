@@ -45,10 +45,8 @@ QTreeMkNode(tree1) ~ (
 );
 tree2 ~ QTreeLeaf(UserValue(Some(1)));
 
-StartInteractions1(r, tree1, tree2) >< () =>
-    QTreeMap2(r) ~ ((w, op_add(w)), 8, tree1, tree2);
+QTreeMap2(r) ~ ((w, op_add(w)), 8, tree1, tree2);
 
-StartInteractions1(r, tree1, tree2) ~ ();
 r; free r tree1 tree2;
 
 // NN1D
@@ -100,9 +98,7 @@ tree2 ~ QTreeNode(
   )
 );
 
-StartInteractions2(r, tree1, tree2) >< () =>
-    QTreeMap2(r) ~ ((w, op_add(w)), 4, tree1, tree2);
-StartInteractions2(r, tree1, tree2) ~ ();
+QTreeMap2(r) ~ ((w, op_add(w)), 4, tree1, tree2);
 r; free r tree1 tree2;
 
 coo ~ [(0, 0, 1)];
@@ -170,14 +166,10 @@ tree ~ QTreeNode(
 
 m ~ SparseMatrix(3, 3, 5, 4, tree);
 
-StartInteractions3(r, m) >< () =>
-    SMReduce(r) ~ ((w, op_add(w)), None(), m);
+SMReduce(r) ~ ((w, op_add(w)), None(), m);
 
-StartInteractions3(r, m) ~ ();
 r; free r m;
 
 tree ~ QTreeLeaf(UserValue(Some(1)));
-StartInteractions4(r, tree) >< () =>
-    QTreeReduce(r) ~ ((w, op_add(w)), None(), 4, tree);
-StartInteractions4(r, tree) ~ ();
+QTreeReduce(r) ~ ((w, op_add(w)), None(), 4, tree);
 r; free r tree;

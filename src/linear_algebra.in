@@ -5,9 +5,9 @@ use "vector.in";
 // This *function* doesn't check
 // if size is a power of 2
 // but assumes it
-MultScalar(r, op_add, x) >< int size
-  | size == 1 => r ~ x, Eraser ~ op_add
-  | _ =>
+MultScalar(r, op_add, x) >< size
+  | size == 1 => r ~ x, Eraser() ~ (op_add, size)
+  | otherwise =>
     halfSize << Div(size, 2),
     op_add ~ Dup(op_add1, op_add2),
     v << MultScalar(op_add1, x, halfSize),
@@ -19,13 +19,13 @@ MultScalar(r, op_add, x) >< int size
 
 UserValueGetValue(r) >< UserValue(val) => r ~ val;
 
-mAddDummyCheck(r, op_add, ssize, tree1_nvals, tree1) >< True =>
+mAddDummyCheck(r, op_add, ssize, tree1_nvals, tree1) >< True() =>
   r ~ (tree1, tree1_nvals),
-  Eraser ~ (op_add, ssize);
+  Eraser() ~ (op_add, ssize);
 
 mAddDummyCheck(r, op_add, ssize, tree1_nvals, tree1) >< No(tree2) =>
   QTreeMap2(r) ~ (op_add, ssize, tree1, tree2),
-  Eraser ~ tree1_nvals;
+  Eraser() ~ tree1_nvals;
 
 mAdd(r) >< (op_add, ssize, tree1_nvals, tree1, tree2) =>
   isDummyQTreeLeaf(tree2isDummy) ~ tree2,
@@ -97,7 +97,7 @@ QTreeDivided(r, op_add, op_mul, size, nw1, ne1, sw1, se1) >< QTreeNode(nw2, ne2,
   sw1_x_ne2full ~ (sw1_x_ne2, sw1_x_ne2_nvals),
   se1_x_se2full ~ (se1_x_se2, se1_x_se2_nvals),
 
-  Eraser ~ (ne1_x_sw2_nvals, ne1_x_se2_nvals, se1_x_sw2_nvals, se1_x_se2_nvals),
+  Eraser() ~ (ne1_x_sw2_nvals, ne1_x_se2_nvals, se1_x_sw2_nvals, se1_x_se2_nvals),
 
   // Adding
   mAdd(rnwfull) ~ (op_add9, halfSize9, nw1_x_nw2_nvals, nw1_x_nw2, ne1_x_sw2),
@@ -132,9 +132,9 @@ QTreeMultiplicationDecons(r, op_add, op_mul, size, tree1) >< QTreeNode(nw, ne, s
 QTreeMultiplicationDummyCheck(r, op_add, op_mul, size) >< NoNo(tree1, tree2) =>
   r << QTreeMultiplicationDecons(op_add, op_mul, size, tree1, tree2);
 
-QTreeMultiplicationDummyCheck(r, op_add, op_mul, size) >< True =>
-  r ~ (QTreeLeaf(Dummy), 0),
-  Eraser ~ (op_add, op_mul, size);
+QTreeMultiplicationDummyCheck(r, op_add, op_mul, size) >< True() =>
+  r ~ (QTreeLeaf(Dummy()), 0),
+  Eraser() ~ (op_add, op_mul, size);
 
 QTreeMultiplication(r) >< (op_add, op_mul, size, tree1, tree2) =>
   isDummyQTreeLeaf(tree1isDummy) ~ tree1,
@@ -180,13 +180,13 @@ BTreeQTreeMultiplicationDeconsQNode(r, op_add, op_mul, size, nw, ne, sw, se) >< 
       BTreeLeaf(bval2)
     );
 
-vAddDummyCheck(r, op_add, ssize, lhs_nvals, lhs) >< True =>
+vAddDummyCheck(r, op_add, ssize, lhs_nvals, lhs) >< True() =>
   r ~ (lhs, lhs_nvals),
-  Eraser ~ (op_add, ssize);
+  Eraser() ~ (op_add, ssize);
 
 vAddDummyCheck(r, op_add, ssize, lhs_nvals, lhs) >< No(rhs) =>
   BTreeMap2(r) ~ (op_add, ssize, lhs, rhs),
-  Eraser ~ lhs_nvals;
+  Eraser() ~ lhs_nvals;
 
 vAdd(r) >< (op_add, ssize, lhs_nvals, lhs, rhs) =>
   isDummyBTreeLeaf(rhsIsDummy) ~ (rhs),
@@ -215,7 +215,7 @@ BTreeQTreeMultiplicationDeconsQNode(r, op_add, op_mul, size, nw, ne, sw, se) >< 
   rhs_x_swfull ~ (rhs_x_sw, rhs_x_sw_nvals),
   rhs_x_sefull ~ (rhs_x_se, rhs_x_se_nvals),
 
-  Eraser ~ (rhs_x_se_nvals, rhs_x_sw_nvals),
+  Eraser() ~ (rhs_x_se_nvals, rhs_x_sw_nvals),
   // Adding lhs_x_nw + rhs_x_sw, lhs_x_ne + rhs_x_se
   vAdd(rlhsfull) ~ (op_add5, halfSize5, lhs_x_nw_nvals, lhs_x_nw, rhs_x_sw),
   vAdd(rrhsfull) ~ (op_add6, halfSize6, lhs_x_ne_nvals, lhs_x_ne, rhs_x_se),
@@ -234,9 +234,9 @@ BTreeQTreeMultiplicationDecons(r, op_add, op_mul, size, vtree) >< QTreeLeaf(qval
 BTreeQTreeMultiplicationDecons(r, op_add, op_mul, size, vtree) >< QTreeNode(nw, ne, sw, se) =>
   BTreeQTreeMultiplicationDeconsQNode(r, op_add, op_mul, size, nw, ne, sw, se) ~ vtree;
 
-BTreeQTreeMultiplicationDummyCheck(r, op_add, op_mul, size) >< True =>
-  r ~ (BTreeLeaf(Dummy), 0),
-  Eraser ~ (op_add, op_mul, size);
+BTreeQTreeMultiplicationDummyCheck(r, op_add, op_mul, size) >< True() =>
+  r ~ (BTreeLeaf(Dummy()), 0),
+  Eraser() ~ (op_add, op_mul, size);
 
 BTreeQTreeMultiplicationDummyCheck(r, op_add, op_mul, size) >< NoNo(vtree, qtree) =>
   r << BTreeQTreeMultiplicationDecons(op_add, op_mul, size, vtree, qtree);
@@ -252,24 +252,24 @@ BTreeQTreeMultiplication(r) >< (op_add, op_mul, size, vtree, qtree) =>
 
 // vxm BEGIN
 
-vxm_cond_1(r, op_add, op_mul, new_len, vssize, qssize, vtree, qtree) >< True =>
+vxm_cond_1(r, op_add, op_mul, new_len, vssize, qssize, vtree, qtree) >< True() =>
   // shrink/expand if needed
   // omitted for now
-  Eraser ~ (),
+  Eraser() ~ (),
   BTreeQTreeMultiplication(rtreefull) ~ (op_add, op_mul, qssize, vtree, qtree),
   rtreefull ~ (rtree, nvals),
   r ~ SparseVector(new_len, nvals, vssize, rtree);
 
-vxm_cond_1(r, op_add, op_mul, new_len, vssize, qssize, vtree, qtree) >< False =>
-  Eraser ~ (op_add, op_mul, new_len, vssize, qssize, vtree, qtree),
-  r ~ ERROR_InconsistentStructureOfStorages;
+vxm_cond_1(r, op_add, op_mul, new_len, vssize, qssize, vtree, qtree) >< False() =>
+  Eraser() ~ (op_add, op_mul, new_len, vssize, qssize, vtree, qtree),
+  r ~ ERROR_InconsistentStructureOfStorages();
 
 vxm_2(r, op_add, op_mul, qnrows, qncols, qnvals, qssize, qtree) >< SparseVector(vnlen, vnvals, vssize, vtree) =>
   // Conditions:
   // vnlen == qnrows
   // vssize == qssize (shrink/expand otherwise)
   Eq(eq_cond) ~ (vnlen, qnrows),
-  Eraser ~ (vnvals, qnvals), // nvals not needed
+  Eraser() ~ (vnvals, qnvals), // nvals not needed
   vxm_cond_1(r, op_add, op_mul, qncols, vssize, qssize, vtree, qtree) ~ eq_cond;
 
 vxm_1(r, op_add, op_mul, vector) >< SparseMatrix(nrows, ncols, nvals, ssize, qtree) =>
@@ -282,24 +282,24 @@ vxm(r) >< (op_add, op_mul, vector, matrix) =>
 
 // mxm BEGIN
 
-mxm_cond_1(r, op_add, op_mul, nrows, ncols, ssize1, ssize2, qtree1, qtree2) >< True =>
+mxm_cond_1(r, op_add, op_mul, nrows, ncols, ssize1, ssize2, qtree1, qtree2) >< True() =>
   // Check ssize1 == ssize2 and expand if needed
   // omitted for now
   QTreeMultiplication(rtreefull) ~ (op_add, op_mul, ssize1, qtree1, qtree2),
   rtreefull ~ (rtree, nvals),
   r ~ SparseMatrix(nrows, ncols, nvals, ssize2, rtree);
 
-mxm_cond_1(r, op_add, op_mul, nrows, ncols, ssize1, ssize2, qtree1, qtree2) >< False =>
-  r ~ ERROR_InconsistentStructureOfStorages,
-  Eraser ~ (op_add, op_mul, nrows, ncols, ssize1, ssize2, qtree1, qtree2);
+mxm_cond_1(r, op_add, op_mul, nrows, ncols, ssize1, ssize2, qtree1, qtree2) >< False() =>
+  r ~ ERROR_InconsistentStructureOfStorages(),
+  Eraser() ~ (op_add, op_mul, nrows, ncols, ssize1, ssize2, qtree1, qtree2);
 
 mxm_2(r, op_add, op_mul, nrows2, ncols2, ssize2, qtree2) >< SparseMatrix(nrows1, ncols1, nvals1, ssize1, qtree1) =>
-  Eraser ~ nvals1,
+  Eraser() ~ nvals1,
   Eq(eq_cond) ~ (ncols1, nrows2),
   mxm_cond_1(r, op_add, op_mul, nrows1, ncols2, ssize1, ssize2, qtree1, qtree2) ~ eq_cond;
 
 mxm_1(r, op_add, op_mul, m1) >< SparseMatrix(nrows2, ncols2, nvals2, ssize2, qtree2) =>
-  Eraser ~ nvals2,
+  Eraser() ~ nvals2,
   mxm_2(r, op_add, op_mul, nrows2, ncols2, ssize2, qtree2) ~ m1;
 
 mxm(r) >< (op_add, op_mul, m1, m2) =>

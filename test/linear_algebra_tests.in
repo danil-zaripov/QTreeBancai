@@ -4,13 +4,13 @@ op_add_decons_2(r, yval) >< Some(xval) =>
   w << Add(yval, xval),
   r ~ Some(w);
 
-op_add_decons_2(r, yval) >< None =>
+op_add_decons_2(r, yval) >< None() =>
   r ~ Some(yval);
 
 op_add_decons_1(r, x) >< Some(yval) =>
   op_add_decons_2(r, yval) ~ x;
 
-op_add_decons_1(r, x) >< None =>
+op_add_decons_1(r, x) >< None() =>
   r ~ x;
 
 op_add(r) >< (x, y) =>
@@ -20,23 +20,23 @@ op_mul_decons_2(r, yval) >< Some(xval) =>
   w << Mul(xval, yval),
   r ~ Some(w);
 
-op_mul_decons_2(r, yval) >< None => yval ~ Eraser, r ~ None;
+op_mul_decons_2(r, yval) >< None() => yval ~ Eraser(), r ~ None();
 
 op_mul_decons_1(r, x) >< Some(yval) => op_mul_decons_2(r, yval) ~ x;
 
-op_mul_decons_1(r, x) >< None => r ~ None, x ~ Eraser;
+op_mul_decons_1(r, x) >< None() => r ~ None(), x ~ Eraser();
 
 op_mul(r) >< (x, y) =>
   op_mul_decons_1(r, x) ~ y;
 
-MultScalar(r, %op_add, Some(4)) ~ 4;
+MultScalar(r, (w, op_add(w)), Some(4)) ~ 4;
 r; free r;
 
-QTreeMultiplication(r) ~ (%op_add, %op_mul, 4, QTreeLeaf(UserValue(Some(1))), QTreeLeaf(UserValue(Some(2))));
+QTreeMultiplication(r) ~ ((w, op_add(w)), (w, op_mul(w)), 4, QTreeLeaf(UserValue(Some(1))), QTreeLeaf(UserValue(Some(2))));
 
 r; free r;
 
-QTreeMultiplication(r) ~ (%op_add, %op_mul, 4, QTreeLeaf(Dummy), QTreeLeaf(UserValue(Some(1))));
+QTreeMultiplication(r) ~ ((w, op_add(w)), (w, op_mul(w)), 4, QTreeLeaf(Dummy()), QTreeLeaf(UserValue(Some(1))));
 r; free r;
 
 // Expanding mxm
@@ -50,18 +50,18 @@ r; free r;
 tree1 ~ QTreeNode(
   QTreeNode(
     QTreeLeaf(UserValue(Some(1))),
-    QTreeLeaf(UserValue(None)),
-    QTreeLeaf(UserValue(None)),
+    QTreeLeaf(UserValue(None())),
+    QTreeLeaf(UserValue(None())),
     QTreeLeaf(UserValue(Some(2)))
   ),
-  QTreeLeaf(UserValue(None)),
+  QTreeLeaf(UserValue(None())),
   QTreeNode(
     QTreeLeaf(UserValue(Some(3))),
-    QTreeLeaf(UserValue(None)),
-    QTreeLeaf(UserValue(None)),
-    QTreeLeaf(UserValue(None))
+    QTreeLeaf(UserValue(None())),
+    QTreeLeaf(UserValue(None())),
+    QTreeLeaf(UserValue(None()))
   ),
-  QTreeLeaf(UserValue(None))
+  QTreeLeaf(UserValue(None()))
 );
 
 // 2 x 3
@@ -73,20 +73,20 @@ tree2 ~ QTreeNode(
   QTreeNode(
     QTreeLeaf(UserValue(Some(4))),
     QTreeLeaf(UserValue(Some(5))),
-    QTreeLeaf(UserValue(None)),
-    QTreeLeaf(UserValue(None))
+    QTreeLeaf(UserValue(None())),
+    QTreeLeaf(UserValue(None()))
   ),
   QTreeNode(
     QTreeLeaf(UserValue(Some(6))),
-    QTreeLeaf(UserValue(None)),
-    QTreeLeaf(UserValue(None)),
-    QTreeLeaf(UserValue(None))
+    QTreeLeaf(UserValue(None())),
+    QTreeLeaf(UserValue(None())),
+    QTreeLeaf(UserValue(None()))
   ),
-  QTreeLeaf(UserValue(None)),
-  QTreeLeaf(UserValue(None))
+  QTreeLeaf(UserValue(None())),
+  QTreeLeaf(UserValue(None()))
 );
 
-QTreeMultiplication(r) ~ (%op_add, %op_mul, 4, tree1, tree2);
+QTreeMultiplication(r) ~ ((w, op_add(w)), (w, op_mul(w)), 4, tree1, tree2);
 r; free r tree1 tree2;
 
 
@@ -101,31 +101,31 @@ coo2 ~ [ (2, 0, 1), (1, 1, 1), (0, 2, 1) ];
 QTreeFromCoordinateList(tree1) ~ (3, 3, 4, coo1);
 QTreeFromCoordinateList(tree2) ~ (3, 3, 4, coo2);
 
-QTreeMultiplication(r) ~ (%op_add, %op_mul, 4, tree1, tree2);
+QTreeMultiplication(r) ~ ((w, op_add(w)), (w, op_mul(w)), 4, tree1, tree2);
 r; free coo1 coo2 tree1 tree2 r;
 
 // vxm tests
 
 qtree ~ QTreeNode(
   QTreeNode(
-    QTreeLeaf(UserValue(None)),
+    QTreeLeaf(UserValue(None())),
     QTreeLeaf(UserValue(Some(1))),
     QTreeLeaf(UserValue(Some(3))),
     QTreeLeaf(UserValue(Some(2)))),
   QTreeNode(
     QTreeLeaf(UserValue(Some(1))),
-    QTreeLeaf(UserValue(None)),
+    QTreeLeaf(UserValue(None())),
     QTreeLeaf(UserValue(Some(2))),
     QTreeLeaf(UserValue(Some(3)))),
-  QTreeLeaf(UserValue(None)),
+  QTreeLeaf(UserValue(None())),
   QTreeNode(
     QTreeLeaf(UserValue(Some(1))),
     QTreeLeaf(UserValue(Some(2))),
     QTreeLeaf(UserValue(Some(3))),
-    QTreeLeaf(UserValue(None)))
+    QTreeLeaf(UserValue(None())))
 );
 
 btree ~ BTreeLeaf(UserValue(Some(2)));
 
-BTreeQTreeMultiplication(r) ~ (%op_add, %op_mul, 4, btree, qtree);
+BTreeQTreeMultiplication(r) ~ ((w, op_add(w)), (w, op_mul(w)), 4, btree, qtree);
 r; free qtree btree r;
