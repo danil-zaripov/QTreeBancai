@@ -1,0 +1,469 @@
+// QTreeNode(nw,ne,sw,se);
+// QTreeLeaf(UserValue(val)) | QTreeLeaf(Dummy)
+
+use "equalities.in";
+use "lists.in";
+
+Dup3(x1, x2, x3) >< x =>
+  Dup(t1, x1) ~ x,
+  Dup(x2, x3) ~ t1;
+
+Dup3(x1, x2, x3) >< int x =>
+  Dup(t1, x1) ~ x,
+  Dup(x2, x3) ~ t1;
+
+Dup4(x1, x2, x3, x4) >< x =>
+  Dup(t1, t2) ~ x,
+  Dup(x1, x2) ~ t1,
+  Dup(x3, x4) ~ t2;
+
+// Attributes are "different"
+Dup4(x1, x2, x3, x4) >< int x =>
+  Dup(t1, t2) ~ x,
+  Dup(x1, x2) ~ t1,
+  Dup(x3, x4) ~ t2;
+
+Add4(r, x1, x2, x3) >< int x4 =>
+  x12 << Add(x1, x2),
+  x34 << Add(x3, x4),
+  r << Add(x12, x34);
+
+Add4(r, x1, x2, x3) >< x4 =>
+  x12 << Add(x1, x2),
+  x34 << Add(x3, x4),
+  r << Add(x12, x34);
+
+qtree_mask_f_conditional_decons(r, v1) >< False =>
+  r ~ None,
+  v1 ~ Eraser;
+
+qtree_mask_f_conditional_decons(r, v1) >< True =>
+  r ~ v1;
+
+qtree_mask_f_conditional(r, f) >< (v1, v2) =>
+  f ~ (w, v2),
+  btree_mask_f_conditional_decons(r, v1) ~ w;
+
+
+QTreeMkNode(r) >< (nw, ne, sw, se) =>
+  EqQTree4(r) ~ (nw, ne, sw, se);
+
+// QTreeMap2 START
+
+QTreeGetNvalsDecons(r, ssize) >< None =>
+  r ~ 0,
+  Eraser ~ ssize;
+
+QTreeGetNvalsDecons(r, ssize) >< Some(x) =>
+  Eraser ~ x,
+  ssize ~ Dup(ssize1, ssize2),
+  area << Mul(ssize1, ssize2),
+  r ~ area;
+
+QTreeGetNvals(r) >< (ssize, x) =>
+  QTreeGetNvalsDecons(r, ssize) ~ x;
+
+QTreeMap2LeafValue(r, f, ssize, val2) >< QTreeNode(nw, ne, sw, se) =>
+  val2 ~ Dup4(val2_1, val2_2, val2_3, val2_4),
+  halfSize << Div(ssize, 2),
+  halfSize ~ Dup4(halfSize1, halfSize2, halfSize3, halfSize4),
+  f ~ Dup4(f1, f2, f3, f4),
+  nwfull << QTreeMap2LeafValue(f1, halfSize1, val2_1, nw),
+  nefull << QTreeMap2LeafValue(f2, halfSize2, val2_2, ne),
+  swfull << QTreeMap2LeafValue(f3, halfSize3, val2_3, sw),
+  sefull << QTreeMap2LeafValue(f4, halfSize4, val2_4, se),
+  nwfull ~ (nwtree, nwvals),
+  nefull ~ (netree, nevals),
+  swfull ~ (swtree, swvals),
+  sefull ~ (setree, sevals),
+  nvals << Add4(nwvals, nevals, swvals, sevals),
+  QTreeMkNode(tree) ~ (nwtree, netree, swtree, setree),
+  r ~ (tree, nvals);
+
+
+QTreeMap2LeafValueLeaf(r, f, ssize, val2) >< Dummy =>
+  r ~ (QTreeLeaf(Dummy), 0),
+  Eraser ~ (f, ssize, val2);
+
+QTreeMap2LeafValueLeaf(r, f, ssize, val2) >< UserValue(val1) =>
+  f ~ (w, (val1, val2)),
+  w ~ Dup(w1, w2),
+  QTreeGetNvals(nvals) ~ (ssize, w1),
+  r ~ (QTreeLeaf(UserValue(w2)), nvals);
+
+QTreeMap2LeafValue(r, f, ssize, val2) >< QTreeLeaf(val1) =>
+  QTreeMap2LeafValueLeaf(r, f, ssize, val2) ~ val1;
+
+QTreeMap2Leaf(r, f, ssize, tree1) >< Dummy =>
+  r ~ (QTreeLeaf(Dummy), 0),
+  Eraser ~ (f, ssize, tree1);
+QTreeMap2Leaf(r, f, ssize, tree1) >< UserValue(val2) =>
+  QTreeMap2LeafValue(r, f, ssize, val2) ~ tree1;
+
+QTreeMap2Nodes(r, f, ssize, nw2, ne2, sw2, se2) >< QTreeLeaf(val1) =>
+  val1 ~ Dup4(val1_1, val1_2, val1_3, val1_4),
+  halfSize << Div(ssize, 2),
+  halfSize ~ Dup4(halfSize1, halfSize2, halfSize3, halfSize4),
+  f ~ Dup4(f1, f2, f3, f4),
+  nwfull << QTreeMap2Decons(f1, halfSize1, QTreeLeaf(val1_1), nw2),
+  nefull << QTreeMap2Decons(f2, halfSize2, QTreeLeaf(val1_2), ne2),
+  swfull << QTreeMap2Decons(f3, halfSize3, QTreeLeaf(val1_3), sw2),
+  sefull << QTreeMap2Decons(f4, halfSize4, QTreeLeaf(val1_4), se2),
+  nwfull ~ (nwtree, nwvals),
+  nefull ~ (netree, nevals),
+  swfull ~ (swtree, swvals),
+  sefull ~ (setree, sevals),
+  nvals << Add4(nwvals, nevals, swvals, sevals),
+  QTreeMkNode(tree) ~ (nwtree, netree, swtree, setree),
+  r ~ (tree, nvals);
+
+QTreeMap2Nodes(r, f, ssize, nw2, ne2, sw2, se2) >< QTreeNode(nw1, ne1, sw1, se1) =>
+  halfSize << Div(ssize, 2),
+  halfSize ~ Dup4(halfSize1, halfSize2, halfSize3, halfSize4),
+  f ~ Dup4(f1, f2, f3, f4),
+  nwfull << QTreeMap2Decons(f1, halfSize1, nw1, nw2),
+  nefull << QTreeMap2Decons(f2, halfSize2, ne1, ne2),
+  swfull << QTreeMap2Decons(f3, halfSize3, sw1, sw2),
+  sefull << QTreeMap2Decons(f4, halfSize4, se1, se2),
+  nwfull ~ (nwtree, nwvals),
+  nefull ~ (netree, nevals),
+  swfull ~ (swtree, swvals),
+  sefull ~ (setree, sevals),
+  nvals << Add4(nwvals, nevals, swvals, sevals),
+  QTreeMkNode(tree) ~ (nwtree, netree, swtree, setree),
+  r ~ (tree, nvals);
+
+QTreeMap2Decons(r, f, ssize, tree1) >< QTreeLeaf(val2) =>
+  QTreeMap2Leaf(r, f, ssize, tree1) ~ val2;
+
+QTreeMap2Decons(r, f, ssize, tree1) >< QTreeNode(nw2, ne2, sw2, se2) =>
+  QTreeMap2Nodes(r, f, ssize, nw2, ne2, sw2, se2) ~ tree1;
+
+
+// Returns (QTree, nvals)
+QTreeMap2(r) >< (f, ssize, tree1, tree2) =>
+  QTreeMap2Decons(r, f, ssize, tree1) ~ tree2;
+
+// QTreeMap2 END
+
+
+// QTreeFromCoordinateList START
+
+getQuadrantCoords(nwp, nep, swp, sep) >< (int pr, int pc, int halfSize) =>
+  (pr, pc) ~ Dup4((pr1, pc1), (pr2, pc2), (pr3, pc3), (pr4, pc4)),
+  halfSize ~ Dup4(halfSize1, halfSize2, halfSize3, halfSize4),
+
+  nwp ~ (pr1, pc1),
+
+  nepc << Add(pc2, halfSize1),
+  nep ~ (pr2, nepc),
+
+  swpr << Add(pr3, halfSize2),
+  swp ~ (swpr, pc3),
+
+  sepr << Add(pr4, halfSize3),
+  sepc << Add(pc4, halfSize4),
+  sep ~ (sepr, sepc);
+
+
+
+isEntryInCoords(r, pr, pc, size) >< (i, j, val) =>
+  Eraser ~ val,
+  i ~ Dup(i1, i2),
+  j ~ Dup(j1, j2),
+  pr ~ Dup(pr1, pr2),
+  pc ~ Dup(pc1, pc2),
+  size ~ Dup(size1, size2),
+  Leq(pr_leq_i) ~ (pr1, i1),
+  Leq(pc_leq_j) ~ (pc1, j1),
+  pr_size << Add(pr2, size1),
+  pc_size << Add(pc2, size2),
+  Less(i_less_pr_size) ~ (i2, pr_size),
+  Less(j_less_pc_size) ~ (j2, pc_size),
+  And4(r) ~ (pr_leq_i, pc_leq_j, i_less_pr_size, j_less_pc_size);
+
+
+// Bool at the end: i == pr && j == pc && size == 1
+// 10 ports!!!           1  2      3      4      5   6   7   8  9  10
+cooTraverseDeconsBoolean(r, nrows, ncols, ssize, pr, pc, xs, i, j, val) >< True =>
+  r ~ QTreeLeaf(UserValue(Some(val))),
+  Eraser ~ (pr, pc, nrows, ncols, ssize, i, j, xs);
+cooTraverseDeconsBoolean(r, nrows, ncols, ssize, pr, pc, xs, i, j, val) >< False =>
+  cooTraverseList(r, nrows, ncols, ssize, pr, pc) ~ ((i, j, val):xs);
+
+
+cooTraverseList(r, nrows, ncols, ssize, pr, pc) >< coo =>
+  QTreeMkNode(r) ~ (rnw, rne, rsw, rse),
+  halfSize << Div(ssize, 2),
+  halfSize ~ Dup3(halfSize1, thalfSize1, thalfSize2),
+  thalfSize1 ~ Dup4(halfSize2, halfSize3, halfSize4, halfSize5),
+  thalfSize2 ~ Dup4(halfSize6, halfSize7, halfSize8, halfSize9),
+  (nrows, ncols) ~ Dup4((nrows1, ncols1), (nrows2, ncols2), (nrows3, ncols3), (nrows4, ncols4)),
+
+  getQuadrantCoords(nwp, nep, swp, sep) ~ (pr, pc, halfSize1),
+  nwp ~ (nwpr, nwpc), nep ~ (nepr, nepc), swp ~ (swpr, swpc), sep ~ (sepr, sepc),
+
+  (nwpr, nepr, swpr, sepr) ~ Dup((nwpr1, nepr1, swpr1, sepr1), (nwpr2, nepr2, swpr2, sepr2)),
+  (nwpc, nepc, swpc, sepc) ~ Dup((nwpc1, nepc1, swpc1, sepc1), (nwpc2, nepc2, swpc2, sepc2)),
+
+  nwCoo << ListFilterRemainder(rem1, (w1, isEntryInCoords(w1, nwpr1, nwpc1, halfSize2)), coo),
+  neCoo << ListFilterRemainder(rem2, (w2, isEntryInCoords(w2, nepr1, nepc1, halfSize3)), rem1),
+  swCoo << ListFilterRemainder(rem3, (w3, isEntryInCoords(w3, swpr1, swpc1, halfSize4)), rem2),
+  seCoo << ListFilterRemainder(rem4, (w4, isEntryInCoords(w4, sepr1, sepc1, halfSize5)), rem3),
+  rem4 ~ Eraser,
+
+  rnw << cooTraverse(nrows1, ncols1, halfSize6, nwpr2, nwpc2, nwCoo),
+  rne << cooTraverse(nrows2, ncols2, halfSize7, nepr2, nepc2, neCoo),
+  rsw << cooTraverse(nrows3, ncols3, halfSize8, swpr2, swpc2, swCoo),
+  rse << cooTraverse(nrows4, ncols4, halfSize9, sepr2, sepc2, seCoo);
+
+cooTraverseDecons(r, nrows, ncols, ssize, pr, pc, xs) >< (i, j, val) =>
+  (i, j, pr, pc, ssize) ~ Dup((i1, j1, pr1, pc1, size1), (i2, j2, pr2, pc2, size2)),
+  Eq(i_pr) ~ (i1, pr1),
+  Eq(j_pc) ~ (j1, pc1),
+  Eq(size_1) ~ (size1, 1),
+  And3(place) ~ (i_pr, j_pc, size_1),
+  cooTraverseDeconsBoolean(r, nrows, ncols, size2, pr2, pc2, xs, i2, j2, val) ~ place;
+
+cooTraverseEmptyDummy(r, nrows, ncols, ssize, pr, pc) >< False =>
+  cooTraverseList(r, nrows, ncols, ssize, pr, pc) ~ [];
+
+cooTraverseEmptyDummy(r, nrows, ncols, ssize, pr, pc) >< True =>
+  r ~ QTreeLeaf(Dummy),
+  Eraser ~ (nrows, ncols, ssize, pr, pc);
+
+cooTraverseEmptyNone(r, nrows, ncols, ssize, pr, pc) >< False =>
+  nrows ~ Dup(nrows1, nrows2),
+  ncols ~ Dup(ncols1, ncols2),
+  (pr, pc) ~ Dup((pr1, pc1), (pr2, pc2)),
+  Leq(nrows_pr) ~ (nrows1, pr1),
+  Leq(ncols_pc) ~ (ncols1, pc1),
+  Or(putDummy) ~ (nrows_pr, ncols_pc),
+  cooTraverseEmptyDummy(r, nrows2, ncols2, ssize, pr2, pc2) ~ putDummy;
+
+cooTraverseEmptyNone(r, nrows, ncols, ssize, pr, pc) >< True =>
+  r ~ QTreeLeaf(UserValue(None)),
+  Eraser ~ (nrows, ncols, ssize, pr, pc);
+
+// Three cases:
+// UserValue(None) in case pr + ssize < nrows && pc + ssize < ncols => cooTraverseEmptyNone
+// Dummy           in case pr >= nrows || pc >= ncols               => cooTraverseEmptyDummy
+// traverse        otherwise                                        => cooTraverseList
+cooTraverse(r, nrows, ncols, ssize, pr, pc) >< [] =>
+  ssize ~ Dup3(ssize1, ssize2, ssize3),
+  pr ~ Dup(pr1, pr2),
+  pc ~ Dup(pc1, pc2),
+  nrows ~ Dup(nrows1, nrows2),
+  ncols ~ Dup(ncols1, ncols2),
+  pr_ssize << Add(pr1, ssize1),
+  pc_ssize << Add(pc1, ssize2),
+  Less(pr_ssize_nrows) ~ (pr_ssize, nrows1),
+  Less(pc_ssize_ncols) ~ (pc_ssize, ncols1),
+
+  And(putNone) ~ (pr_ssize_nrows, pc_ssize_ncols),
+
+  cooTraverseEmptyNone(r, nrows2, ncols2, ssize3, pr2, pc2) ~ putNone;
+
+
+cooTraverse(r, nrows, ncols, ssize, pr, pc) >< x:xs =>
+  cooTraverseDecons(r, nrows, ncols, ssize, pr, pc, xs) ~ x;
+
+// ssize because the aditional complexity of
+// max + closestPowerOf2 is unwanted
+QTreeFromCoordinateList(r) >< (nrows, ncols, ssize, coo) =>
+  // here coo is like QTreeFromCoordinateList analogous
+  // to functions above
+  cooTraverse(r, nrows, ncols, ssize, 0, 0) ~ coo;
+
+// QTreeFromCoordinateList END
+
+// QTreeTranspose BEGIN
+
+QTreeTranspose(r) >< QTreeNode(nw, ne, sw, se) =>
+  QTreeMkNode(r) ~ (rnw, rne, rsw, rse),
+  QTreeTranspose(rnw) ~ nw,
+  QTreeTranspose(rne) ~ sw, // !
+  QTreeTranspose(rsw) ~ ne, // !
+  QTreeTranspose(rse) ~ se;
+
+QTreeTranspose(r) >< QTreeLeaf(val) =>
+  r ~ QTreeLeaf(val);
+
+
+// QTreeTranspose END
+
+// QTreeGetLowerTriangle BEGIN
+
+QTreeMakeNoneDecons(r, ssize) >< QTreeNode(nw, ne, sw, se) =>
+  halfSize << Div(ssize, 2),
+  halfSize ~ Dup4(halfSize1, halfSize2, halfSize3, halfSize4),
+  rnwfull << QTreeMakeNoneDecons(halfSize1, nw),
+  rnefull << QTreeMakeNoneDecons(halfSize2, ne),
+  rswfull << QTreeMakeNoneDecons(halfSize3, sw),
+  rsefull << QTreeMakeNoneDecons(halfSize4, se),
+  rnwfull ~ (rnw, nw_nvals_removed),
+  rnefull ~ (rne, ne_nvals_removed),
+  rswfull ~ (rsw, sw_nvals_removed),
+  rsefull ~ (rse, se_nvals_removed),
+  nvals << Add4(nw_nvals_removed, ne_nvals_removed, sw_nvals_removed, se_nvals_removed),
+  QTreeMkNode(rtree) ~ (rnw, rne, rsw, rse),
+  r ~ (rtree, nvals);
+
+
+QTreeMakeNoneDeconsDummyCheck(r, ssize) >< No(x) =>
+  Eraser ~ x,
+  ssize ~ Dup(ssize1, ssize2), area << Mul(ssize1, ssize2),
+  r ~ (QTreeLeaf(UserValue(None)), area);
+
+QTreeMakeNoneDeconsDummyCheck(r, ssize) >< True =>
+  r ~ (QTreeLeaf(Dummy), 0), Eraser ~ ssize;
+
+QTreeMakeNoneDecons(r, ssize) >< QTreeLeaf(val) =>
+  isDummy(cond) ~ val,
+  QTreeMakeNoneDeconsDummyCheck(r, ssize) ~ cond;
+
+QTreeGetLowerTriangleDeconsNoneDummySizeCheck(r, ssize, val) >< False =>
+  halfSize << Div(ssize, 2),
+  halfSize ~ Dup3(halfSize1, halfSize2, halfSize4),
+  val ~ Dup3(val1, val3, val4),
+  rnwfull << QTreeGetLowerTriangleDecons(halfSize1, QTreeLeaf(val1)),
+  halfSize2 ~ Dup(t1, t2), area << Mul(t1, t2),
+  (rne, ne_nvals_removed) ~ (QTreeLeaf(UserValue(None)), area),
+  (rsw, sw_nvals_removed) ~ (QTreeLeaf(val3), 0),
+  rsefull << QTreeGetLowerTriangleDecons(halfSize4, QTreeLeaf(val4)),
+  rnwfull ~ (rnw, nw_nvals_removed),
+  rsefull ~ (rse, se_nvals_removed),
+  nvals << Add4(nw_nvals_removed, ne_nvals_removed, sw_nvals_removed, se_nvals_removed),
+  QTreeMkNode(rtree) ~ (rnw, rne, rsw, rse),
+  r ~ (rtree, nvals);
+
+QTreeGetLowerTriangleDeconsNoneDummySizeCheck(r, ssize, val) >< True =>
+  r ~ (QTreeLeaf(val), 0), Eraser ~ ssize;
+
+QTreeGetLowerTriangleDecons(r, ssize) >< QTreeLeaf(val) =>
+  val ~ Dup3(val1, val2, val3),
+  ssize ~ Dup(ssize1, ssize2),
+  isDummy(val_dummy_no) ~ val1,
+  NoToBool(val_dummy) ~ val_dummy_no,
+  isUserValueNone(val_none) ~ val2,
+  Eq(ssize_1) ~ (ssize1, 1),
+  Or3(cond) ~ (val_dummy, val_none, ssize_1),
+  QTreeGetLowerTriangleDeconsNoneDummySizeCheck(r, ssize2, val3) ~ cond;
+
+QTreeGetLowerTriangleDecons(r, ssize) >< QTreeNode(nw, ne, sw, se) =>
+  halfSize << Div(ssize, 2),
+  halfSize ~ Dup3(halfSize1, halfSize2, halfSize4),
+  rnwfull << QTreeGetLowerTriangleDecons(halfSize1, nw),
+  rnefull << QTreeMakeNoneDecons(halfSize2, ne),
+  sw_nvals_removed ~ 0,
+  rsefull << QTreeGetLowerTriangleDecons(halfSize4, se),
+  rnwfull ~ (rnw, nw_nvals_removed),
+  rnefull ~ (rne, ne_nvals_removed),
+  rsefull ~ (rse, se_nvals_removed),
+  nvals_removed << Add4(nw_nvals_removed, ne_nvals_removed, sw_nvals_removed, se_nvals_removed),
+  QTreeMkNode(rtree) ~ (rnw, rne, sw, rse),
+  r ~ (rtree, nvals_removed);
+
+// returns (qtree, nvals_removed)
+QTreeGetLowerTriangle(r) >< (ssize, qtree) =>
+  QTreeGetLowerTriangleDecons(r, ssize) ~ qtree;
+
+// QTreeGetLowerTriangle END
+
+// QTreeReduce BEGIN
+
+foldValue(r, folder, accum) >< int ssize
+  | ssize == 1 => r ~ accum, Eraser ~ (folder)
+  | _ =>
+    halfSize << Div(ssize, 2),
+    folder ~ Dup(folder1, folder2),
+    accum ~ Dup(accum1, accum2),
+    folder1 ~ (w, (accum1, accum2)),
+    foldValue(r, folder2, w) ~ halfSize;
+
+QTreeReduceDeconsValue(r, folder, state, ssize) >< UserValue(val) =>
+  folder ~ Dup(folder1, folder2),
+  ssize ~ Dup(ssize1, ssize2), area << Mul(ssize1, ssize2),
+  foldValue(w, folder1, val) ~ area,
+  folder2 ~ (r, (state, w));
+
+QTreeReduceDeconsValue(r, folder, state, ssize) >< Dummy =>
+  r ~ state, Eraser ~ (folder, ssize);
+
+QTreeReduceDecons(r, folder, state, ssize) >< QTreeLeaf(vval) =>
+  QTreeReduceDeconsValue(r, folder, state, ssize) ~ vval;
+
+QTreeReduceDecons(r, folder, state, ssize) >< QTreeNode(nw, ne, sw, se) =>
+  halfSize << Div(ssize, 2),
+  halfSize ~ Dup4(halfSize1, halfSize2, halfSize3, halfSize4),
+  folder ~ Dup4(folder1, folder2, folder3, folder4),
+  nwstate << QTreeReduceDecons(folder1, state, halfSize1, nw),
+  nestate << QTreeReduceDecons(folder2, nwstate, halfSize2, ne),
+  swstate << QTreeReduceDecons(folder3, nestate, halfSize3, sw),
+  r       << QTreeReduceDecons(folder4, swstate, halfSize4, se);
+
+QTreeReduce(r) >< (folder, state, ssize, qtree) =>
+  QTreeReduceDecons(r, folder, state, ssize) ~ qtree;
+
+// QTreeReduce END
+
+// SparseMatrix(nrows, nvols, nvals, ssize, tree)
+// Shortened to SM
+
+// SMFromCoordinateList
+
+SMFromCoordinateList(r) >< (nrows, ncols, ssize, coo) =>
+  coo ~ Dup(coo1, coo2),
+  ListLength(nvals) ~ coo1,
+  nrows ~ Dup(nrows1, nrows2),
+  ncols ~ Dup(ncols1, ncols2),
+  ssize ~ Dup(ssize1, ssize2),
+
+  QTreeFromCoordinateList(qtree) ~ (nrows1, ncols1, ssize1, coo2),
+
+  r ~ SparseMatrix(nrows2, ncols2, nvals, ssize2, qtree);
+
+// SMTranspose
+
+SMTranspose(r) >< SparseMatrix(nrows, ncols, nvals, ssize, qtree) =>
+  QTreeTranspose(rqtree) ~ qtree,
+  r ~ SparseMatrix(ncols, nrows, nvals, ssize, rqtree);
+
+// SMGetLowerTriangle
+
+SMGetLowerTriangle(r) >< SparseMatrix(nrows, ncols, nvals, ssize, qtree) =>
+  ssize ~ Dup(ssize1, ssize2),
+  QTreeGetLowerTriangle(rtreefull) ~ (ssize1, qtree),
+  rtreefull ~ (rtree, nvals_removed),
+  rnvals << Sub(nvals, nvals_removed),
+  r ~ SparseMatrix(nrows, ncols, rnvals, ssize2, rtree);
+
+// SMReduce
+
+SMReduceDecons(r, folder, state) >< SparseMatrix(nrows, ncols, nvals, ssize, tree) =>
+  QTreeReduce(r) ~ (folder, state, ssize, tree),
+  Eraser ~ (nrows, ncols, nvals);
+
+SMReduce(r) >< (folder, state, m) =>
+  SMReduceDecons(r, folder, state) ~ m;
+
+// SMMap2
+
+SMMap2Decons_2(r, f, tree1) >< SparseMatrix(nrows2, ncols2, nvals2, ssize2, tree2) =>
+  QTreeMap2(rtreefull) ~ (f, ssize_1, tree1, tree2),
+  ssize2 ~ Dup(ssize_1, ssize_2),
+  rtreefull ~ (rtree, rnvals),
+  Eraser ~ nvals2,
+  r ~ SparseMatrix(nrows2, ncols2, rnvals, ssize_2, rtree);
+
+SMMap2Decons_1(r, f, m2) >< SparseMatrix(nrows1, ncols1, nvals1, ssize1, tree1) =>
+  SMMap2Decons_2(r, f, tree1) ~ m2,
+  Eraser ~ (nrows1, ncols1, nvals1, ssize1);
+
+SMMap2(r) >< (f, m1, m2) =>
+  SMMap2Decons_1(r, f, m2) ~ m1;
+
+// SMMask
+
+SMMask(r) >< (f, m1, m2) =>
+  SMMap2(r) ~ ((w, qtree_mask_f_conditional(w, f)), m1, m2);

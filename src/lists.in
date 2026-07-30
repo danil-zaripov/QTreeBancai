@@ -1,0 +1,39 @@
+
+filterAppliedPredicate(r, predicate, x, xs) >< True() => r ~ Cons(x, ws),
+  ListFilter(ws, predicate) ~ xs;
+filterAppliedPredicate(r, predicate, x, xs) >< False() => r ~ ws, x ~ Eraser(),
+  ListFilter(ws, predicate) ~ xs;
+
+
+// %predicate !
+ListFilter(r, predicate) >< [] => r ~ [], predicate ~ Eraser();
+ListFilter(r, predicate) >< Cons(x, xs) =>
+  x ~ Dup(x1, x2),
+  predicate ~ Dup(predicate1, predicate2),
+  predicate1 ~ (isTrue, x1),
+  filterAppliedPredicate(r, predicate2, x2, xs) ~ isTrue;
+
+
+ListLength(r) >< [] => r ~ 0;
+ListLength(r) >< Cons(x, xs) =>
+  x ~ Eraser(),
+  ListLength(w) ~ xs,
+  Add(r, w) ~ 1;
+
+filterRemainderAppliedPredicate(res, rem, predicate, x, xs) >< True() =>
+  ListFilterRemainder(wres, wrem, predicate) ~ xs,
+  res ~ Cons(x, wres),
+  rem ~ wrem;
+
+filterRemainderAppliedPredicate(res, rem, predicate, x, xs) >< False() =>
+  ListFilterRemainder(wres, wrem, predicate) ~ xs,
+  res ~ wres,
+  rem ~ Cons(x, wrem);
+
+ListFilterRemainder(res, rem, predicate) >< [] => res ~ [], rem ~ [], predicate ~ Eraser();
+
+ListFilterRemainder(res, rem, predicate) >< Cons(x, xs) =>
+  x ~ Dup(x1, x2),
+  predicate ~ Dup(predicate1, predicate2),
+  predicate1 ~ (isTrue, x1),
+  filterRemainderAppliedPredicate(res, rem, predicate2, x2, xs) ~ isTrue;
