@@ -2,12 +2,12 @@ use "../src/matrix.in";
 
 // QTreeNode(QTreeLeaf(3), QTreeLeaf(4), QTreeLeaf(1), QTreeLeaf(2))
 
-op_add_2(r, yval) >< None => r ~ Some(yval);
+op_add_2(r, yval) >< None() => r ~ Some(yval);
 op_add_2(r, yval) >< Some(xval) =>
   w << Add(xval, yval),
   r ~ Some(w);
 
-op_add_1(r, x) >< None => r ~ x;
+op_add_1(r, x) >< None() => r ~ x;
 op_add_1(r, x) >< Some(yval) => op_add_2(r, yval) ~ x;
 
 op_add(r) >< (x, y) =>
@@ -45,7 +45,10 @@ QTreeMkNode(tree1) ~ (
 );
 tree2 ~ QTreeLeaf(UserValue(Some(1)));
 
-QTreeMap2(r) ~ (%op_add, 8, tree1, tree2);
+StartInteractions1(r, tree1, tree2) >< () =>
+    QTreeMap2(r) ~ ((w, op_add(w)), 8, tree1, tree2);
+
+StartInteractions1(r, tree1, tree2) ~ ();
 r; free r tree1 tree2;
 
 // NN1D
@@ -54,50 +57,52 @@ r; free r tree1 tree2;
 // DDDD
 
 tree1 ~ QTreeNode(
-  QTreeLeaf(UserValue(None)),
+  QTreeLeaf(UserValue(None())),
   QTreeNode(
     QTreeLeaf(UserValue(Some(1))),
-    QTreeLeaf(Dummy),
+    QTreeLeaf(Dummy()),
     QTreeLeaf(UserValue(Some(2))),
-    QTreeLeaf(Dummy)
+    QTreeLeaf(Dummy())
   ),
   QTreeNode(
     QTreeLeaf(UserValue(Some(1))),
     QTreeLeaf(UserValue(Some(2))),
-    QTreeLeaf(Dummy),
-    QTreeLeaf(Dummy)
+    QTreeLeaf(Dummy()),
+    QTreeLeaf(Dummy())
   ),
   QTreeNode(
     QTreeLeaf(UserValue(Some(3))),
-    QTreeLeaf(Dummy),
-    QTreeLeaf(Dummy),
-    QTreeLeaf(Dummy)
+    QTreeLeaf(Dummy()),
+    QTreeLeaf(Dummy()),
+    QTreeLeaf(Dummy())
   )
 );
 
 tree2 ~ QTreeNode(
-  QTreeLeaf(UserValue(None)),
+  QTreeLeaf(UserValue(None())),
   QTreeNode(
     QTreeLeaf(UserValue(Some(1))),
-    QTreeLeaf(Dummy),
+    QTreeLeaf(Dummy()),
     QTreeLeaf(UserValue(Some(2))),
-    QTreeLeaf(Dummy)
+    QTreeLeaf(Dummy())
   ),
   QTreeNode(
     QTreeLeaf(UserValue(Some(1))),
     QTreeLeaf(UserValue(Some(2))),
-    QTreeLeaf(Dummy),
-    QTreeLeaf(Dummy)
+    QTreeLeaf(Dummy()),
+    QTreeLeaf(Dummy())
   ),
   QTreeNode(
     QTreeLeaf(UserValue(Some(3))),
-    QTreeLeaf(Dummy),
-    QTreeLeaf(Dummy),
-    QTreeLeaf(Dummy)
+    QTreeLeaf(Dummy()),
+    QTreeLeaf(Dummy()),
+    QTreeLeaf(Dummy())
   )
 );
 
-QTreeMap2(r) ~ (%op_add, 4, tree1, tree2);
+StartInteractions2(r, tree1, tree2) >< () =>
+    QTreeMap2(r) ~ ((w, op_add(w)), 4, tree1, tree2);
+StartInteractions2(r, tree1, tree2) ~ ();
 r; free r tree1 tree2;
 
 coo ~ [(0, 0, 1)];
@@ -108,7 +113,7 @@ r; free r coo;
 coo ~ [(0, 3, 1)];
 SMFromCoordinateList(m) ~ (4, 4, 4, coo);
 SMTranspose(r) ~ m;
-r; free ifce;
+r; free r m coo;
 
 // NN1D
 // NN2D
@@ -116,58 +121,63 @@ r; free ifce;
 // DDDD
 
 tree ~ QTreeNode(
-  QTreeLeaf(UserValue(None)),
+  QTreeLeaf(UserValue(None())),
   QTreeNode(
     QTreeLeaf(UserValue(Some(1))),
-    QTreeLeaf(Dummy),
+    QTreeLeaf(Dummy()),
     QTreeLeaf(UserValue(Some(2))),
-    QTreeLeaf(Dummy)
+    QTreeLeaf(Dummy())
   ),
   QTreeNode(
     QTreeLeaf(UserValue(Some(1))),
     QTreeLeaf(UserValue(Some(2))),
-    QTreeLeaf(Dummy),
-    QTreeLeaf(Dummy)
+    QTreeLeaf(Dummy()),
+    QTreeLeaf(Dummy())
   ),
   QTreeNode(
     QTreeLeaf(UserValue(Some(3))),
-    QTreeLeaf(Dummy),
-    QTreeLeaf(Dummy),
-    QTreeLeaf(Dummy)
+    QTreeLeaf(Dummy()),
+    QTreeLeaf(Dummy()),
+    QTreeLeaf(Dummy())
   )
 );
 
 m ~ SparseMatrix(3, 3, 5, 4, tree);
 SMGetLowerTriangle(r) ~ m;
-r; free ifce;
+r; free m r tree;
 
 tree ~ QTreeNode(
-  QTreeLeaf(UserValue(None)),
+  QTreeLeaf(UserValue(None())),
   QTreeNode(
     QTreeLeaf(UserValue(Some(1))),
-    QTreeLeaf(Dummy),
+    QTreeLeaf(Dummy()),
     QTreeLeaf(UserValue(Some(2))),
-    QTreeLeaf(Dummy)
+    QTreeLeaf(Dummy())
   ),
   QTreeNode(
     QTreeLeaf(UserValue(Some(1))),
     QTreeLeaf(UserValue(Some(2))),
-    QTreeLeaf(Dummy),
-    QTreeLeaf(Dummy)
+    QTreeLeaf(Dummy()),
+    QTreeLeaf(Dummy())
   ),
   QTreeNode(
     QTreeLeaf(UserValue(Some(3))),
-    QTreeLeaf(Dummy),
-    QTreeLeaf(Dummy),
-    QTreeLeaf(Dummy)
+    QTreeLeaf(Dummy()),
+    QTreeLeaf(Dummy()),
+    QTreeLeaf(Dummy())
   )
 );
 
 m ~ SparseMatrix(3, 3, 5, 4, tree);
 
-SMReduce(r) ~ (%op_add, None, m);
-r; free ifce;
+StartInteractions3(r, m) >< () =>
+    SMReduce(r) ~ ((w, op_add(w)), None(), m);
+
+StartInteractions3(r, m) ~ ();
+r; free r m;
 
 tree ~ QTreeLeaf(UserValue(Some(1)));
-QTreeReduce(r) ~ (%op_add, None, 4, tree);
-r; free ifce;
+StartInteractions4(r, tree) >< () =>
+    QTreeReduce(r) ~ ((w, op_add(w)), None(), 4, tree);
+StartInteractions4(r, tree) ~ ();
+r; free r tree;
