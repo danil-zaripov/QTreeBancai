@@ -182,3 +182,9 @@ Leq(r) >< (x, y)
 Min(r) >< (x, y)
 | x < y => r ~ x, Eraser() ~ y
 | otherwise => r ~ y, Eraser() ~ x;
+
+
+
+MinDestr(r) >< (x, y)
+    | x < y => r ~ Some(x), Eraser() ~ y
+    | otherwise => r ~ None(), Eraser() ~ (x, y);
