@@ -34,7 +34,7 @@ triangle_count_op_mul(r) >< (x, y) =>
 
 triangle_count(r) >< graph =>
   SMGetLowerTriangle(lower) ~ graph,
-  lower ~ DupRef3(lower1, lower2, lower3),
+  lower ~ Dup3(lower1, lower2, lower3),
   SMTranspose(transposed) ~ (lower1),
   mxm(c) ~ ((w4, triangle_count_op_add(w4)), (w3, triangle_count_op_mul(w3)), lower2, transposed),
 

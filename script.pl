@@ -19,4 +19,16 @@ sub createAgents {
     }
 }
 
-&functionAgent;
+
+sub changeDups {
+    my $r = qr/DupRef/;
+    if (m/$r/) {
+        s/$r/Dup/g;
+        print;
+        $did = 1;
+    } else {
+        print;
+    }
+}
+
+&changeDups;

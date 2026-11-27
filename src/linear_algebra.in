@@ -68,14 +68,14 @@ QTreeDivided(r, op_add, op_mul, size, nw1, ne1, sw1, se1) >< QTreeNode(nw2, ne2,
   top_mul2 ~ Dup4(op_mul5, op_mul6, op_mul7, op_mul8),
 
   // Beautiful
-  nw1 ~ DupRef(nw1_1, nw1_2),
-  ne1 ~ DupRef(ne1_1, ne1_2),
-  sw1 ~ DupRef(sw1_1, sw1_2),
-  se1 ~ DupRef(se1_1, se1_2),
-  nw2 ~ DupRef(nw2_1, nw2_2),
-  ne2 ~ DupRef(ne2_1, ne2_2),
-  sw2 ~ DupRef(sw2_1, sw2_2),
-  se2 ~ DupRef(se2_1, se2_2),
+  nw1 ~ Dup(nw1_1, nw1_2),
+  ne1 ~ Dup(ne1_1, ne1_2),
+  sw1 ~ Dup(sw1_1, sw1_2),
+  se1 ~ Dup(se1_1, se1_2),
+  nw2 ~ Dup(nw2_1, nw2_2),
+  ne2 ~ Dup(ne2_1, ne2_2),
+  sw2 ~ Dup(sw2_1, sw2_2),
+  se2 ~ Dup(se2_1, se2_2),
 
   // nw1_x_nw2, ne1_x_sw2, nw1_x_ne2, ne1_x_se2, sw1_x_nw2, se1_x_sw2, sw1_x_ne2, se1_x_se2
   // Double check this code
@@ -117,7 +117,7 @@ QTreeDivided(r, op_add, op_mul, size, nw1, ne1, sw1, se1) >< QTreeNode(nw2, ne2,
 
 
 QTreeDividedSwapped(r, op_add, op_mul, size, nw, ne, sw, se) >< QTreeLeaf(val1) =>
-  val1 ~ DupRef4(val1_1, val1_2, val1_3, val1_4),
+  val1 ~ Dup4(val1_1, val1_2, val1_3, val1_4),
   QTreeDivided(r, op_add, op_mul, size, QTreeLeaf(val1_1), QTreeLeaf(val1_2), QTreeLeaf(val1_3), QTreeLeaf(val1_4))
     ~ QTreeNode(nw, ne, sw, se);
 
@@ -202,8 +202,8 @@ BTreeQTreeMultiplicationDeconsQNode(r, op_add, op_mul, size, nw, ne, sw, se) >< 
   top_add2 ~ Dup(op_add5, op_add6),
   op_mul ~ Dup4(op_mul1, op_mul2, op_mul3, op_mul4),
 
-  lhs ~ DupRef(lhs1, lhs2),
-  rhs ~ DupRef(rhs1, rhs2),
+  lhs ~ Dup(lhs1, lhs2),
+  rhs ~ Dup(rhs1, rhs2),
 
   // lhs_x_nw, lhs_x_ne, rhs_x_sw, rhs_x_se
   BTreeQTreeMultiplication(lhs_x_nwfull) ~ (op_add1, op_mul1, halfSize1, lhs1, nw),

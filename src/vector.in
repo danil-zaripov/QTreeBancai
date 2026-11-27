@@ -29,7 +29,7 @@ BTreeMap2DeconsLeafValueValue(r, f, ssize, val2) >< Dummy() =>
 
 BTreeMap2DeconsLeafValueValue(r, f, ssize, val2) >< UserValue(val1) =>
   f ~ (w, (val1, val2)),
-  w ~ DupRef(w1, w2),
+  w ~ Dup(w1, w2),
   BTreeGetNvalsDecons(nvals, ssize) ~ w1,
   r ~ (BTreeLeaf(UserValue(w2)), nvals);
 
@@ -40,7 +40,7 @@ BTreeMap2DeconsLeafValue(r, f, ssize, val2) >< BTreeNode(lhs, rhs) =>
   Div(halfSize, ssize) ~ 2,
   halfSize ~ Dup(halfSize1, halfSize2),
   f ~ Dup(f1, f2),
-  val2 ~ DupRef(val2_1, val2_2),
+  val2 ~ Dup(val2_1, val2_2),
   BTreeMap2DeconsLeafValue(rlhsfull, f1, halfSize1, val2_1) ~ lhs,
   BTreeMap2DeconsLeafValue(rrhsfull, f2, halfSize2, val2_2) ~ rhs,
   rlhsfull ~ (rlhs, lhsnvals),
@@ -85,7 +85,7 @@ BTreeMap2DeconsNodeValueLeaf(r, f, ssize, val1) >< BTreeNode(lhs2, rhs2) =>
   Div(halfSize, ssize) ~ 2,
   halfSize ~ Dup(halfSize1, halfSize2),
   f ~ Dup(f1, f2),
-  val1 ~ DupRef(val1_1, val1_2),
+  val1 ~ Dup(val1_1, val1_2),
   BTreeMap2DeconsNodeValueLeaf(rlhsfull, f1, halfSize1, val1_1) ~ lhs2,
   BTreeMap2DeconsNodeValueLeaf(rrhsfull, f2, halfSize2, val1_2) ~ rhs2,
   rlhsfull ~ (rlhs, lhsnvals),
@@ -95,10 +95,10 @@ BTreeMap2DeconsNodeValueLeaf(r, f, ssize, val1) >< BTreeNode(lhs2, rhs2) =>
   r ~ (rtree, rnvals);
 
 BTreeMap2DeconsNodeValue(r, f, ssize, lhs2, rhs2) >< UserValue(val1) =>
-  val1 ~ DupRef(val1_1, val1_2),
+  val1 ~ Dup(val1_1, val1_2),
   f ~ Dup(f1, f2),
   Div(halfSize, ssize) ~ 2,
-  halfSize ~ DupRef(halfSize1, halfSize2),
+  halfSize ~ Dup(halfSize1, halfSize2),
   BTreeMap2DeconsNodeValueLeaf(rlhsfull, f1, halfSize1, val1_1) ~ lhs2,
   BTreeMap2DeconsNodeValueLeaf(rrhsfull, f2, halfSize2, val1_2) ~ rhs2,
   rlhsfull ~ (rlhs, lhsnvals),

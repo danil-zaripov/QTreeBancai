@@ -50,10 +50,10 @@ bfs_inner_check_nvals(r, graph, level, visited, nlen, ssize, ftree) >< False() =
   // It was -1 in qtreeinpla
   frontier ~ SparseVector(nlen, 999, ssize, ftree),
   vxm(new_frontier) ~ ((w, bfs_level_op_add(w)), (w1, bfs_level_op_mul(w1)), frontier, graph1),
-  new_frontier ~ DupRef(new_frontier1, new_frontier2),
-  graph ~ DupRef(graph1, graph2),
+  new_frontier ~ Dup(new_frontier1, new_frontier2),
+  graph ~ Dup(graph1, graph2),
   level ~ Dup(level1, level2),
-  visited ~ DupRef(visited1, visited2),
+  visited ~ Dup(visited1, visited2),
   SVMask(frontier_masked) ~ ((w2, isNone(w2)), new_frontier1, visited1),
 
   SVMap2(new_visited) ~ ((w3, bfs_level_level_add(w3, level1)), visited2, new_frontier2),
