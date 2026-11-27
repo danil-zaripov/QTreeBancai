@@ -148,10 +148,10 @@ QTreeMultiplication(r) >< (op_add, op_mul, size, tree1, tree2) =>
 
 BTreeQTreeMultiplicationDeconsQLeaf(r, op_add, op_mul, size, qvval) >< BTreeLeaf(bvval) =>
   UserValueGetValue(qval) ~ qvval, UserValueGetValue(bval) ~ bvval,
-  size ~ DupRef(size1, size2),
+  size ~ Dup(size1, size2),
   MultScalar(rval, op_add, mulval) ~ size1,
   op_mul ~ (mulval, (bval, qval)),
-  rval ~ DupRef(rval1, rval2),
+  rval ~ Dup(rval1, rval2),
   BTreeGetNvals(nvals) ~ (size2, rval1),
   r ~ (BTreeLeaf(UserValue(rval2)), nvals);
 
