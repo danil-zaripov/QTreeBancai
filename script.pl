@@ -25,7 +25,6 @@ sub changeDups {
     if (m/$r/) {
         s/$r/Dup/g;
         print;
-        $did = 1;
     } else {
         print;
     }

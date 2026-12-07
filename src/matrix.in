@@ -43,7 +43,7 @@ QTreeMap2LeafValue(r, f, ssize, val2) >< QTreeNode(nw, ne, sw, se) =>
   val2 ~ Dup4(val2_1, val2_2, val2_3, val2_4),
   halfSize << Div(ssize, 2),
   halfSize ~ Dup4(halfSize1, halfSize2, halfSize3, halfSize4),
-  f ~ Dup4(f1, f2, f3, f4),
+  f ~ DupCopy4(f1, f2, f3, f4),
   nwfull << QTreeMap2LeafValue(f1, halfSize1, val2_1, nw),
   nefull << QTreeMap2LeafValue(f2, halfSize2, val2_2, ne),
   swfull << QTreeMap2LeafValue(f3, halfSize3, val2_3, sw),
@@ -80,7 +80,7 @@ QTreeMap2Nodes(r, f, ssize, nw2, ne2, sw2, se2) >< QTreeLeaf(val1) =>
   val1 ~ Dup4(val1_1, val1_2, val1_3, val1_4),
   halfSize << Div(ssize, 2),
   halfSize ~ Dup4(halfSize1, halfSize2, halfSize3, halfSize4),
-  f ~ Dup4(f1, f2, f3, f4),
+  f ~ DupCopy4(f1, f2, f3, f4),
   nwfull << QTreeMap2Decons(f1, halfSize1, QTreeLeaf(val1_1), nw2),
   nefull << QTreeMap2Decons(f2, halfSize2, QTreeLeaf(val1_2), ne2),
   swfull << QTreeMap2Decons(f3, halfSize3, QTreeLeaf(val1_3), sw2),
@@ -96,7 +96,7 @@ QTreeMap2Nodes(r, f, ssize, nw2, ne2, sw2, se2) >< QTreeLeaf(val1) =>
 QTreeMap2Nodes(r, f, ssize, nw2, ne2, sw2, se2) >< QTreeNode(nw1, ne1, sw1, se1) =>
   halfSize << Div(ssize, 2),
   halfSize ~ Dup4(halfSize1, halfSize2, halfSize3, halfSize4),
-  f ~ Dup4(f1, f2, f3, f4),
+  f ~ DupCopy4(f1, f2, f3, f4),
   nwfull << QTreeMap2Decons(f1, halfSize1, nw1, nw2),
   nefull << QTreeMap2Decons(f2, halfSize2, ne1, ne2),
   swfull << QTreeMap2Decons(f3, halfSize3, sw1, sw2),
@@ -352,13 +352,13 @@ foldValue(r, folder, accum) >< ssize
   | ssize == 1 => r ~ accum, Eraser() ~ (folder, ssize)
   | otherwise =>
     halfSize << Div(ssize, 2),
-    folder ~ Dup(folder1, folder2),
+    folder ~ DupCopy(folder1, folder2),
     accum ~ Dup(accum1, accum2),
     folder1 ~ (w, (accum1, accum2)),
     foldValue(r, folder2, w) ~ halfSize;
 
 QTreeReduceDeconsValue(r, folder, state, ssize) >< UserValue(val) =>
-  folder ~ Dup(folder1, folder2),
+  folder ~ DupCopy(folder1, folder2),
   ssize ~ Dup(ssize1, ssize2), area << Mul(ssize1, ssize2),
   foldValue(w, folder1, val) ~ area,
   folder2 ~ (r, (state, w));
@@ -372,7 +372,7 @@ QTreeReduceDecons(r, folder, state, ssize) >< QTreeLeaf(vval) =>
 QTreeReduceDecons(r, folder, state, ssize) >< QTreeNode(nw, ne, sw, se) =>
   halfSize << Div(ssize, 2),
   halfSize ~ Dup4(halfSize1, halfSize2, halfSize3, halfSize4),
-  folder ~ Dup4(folder1, folder2, folder3, folder4),
+  folder ~ DupCopy4(folder1, folder2, folder3, folder4),
   nwstate << QTreeReduceDecons(folder1, state, halfSize1, nw),
   nestate << QTreeReduceDecons(folder2, nwstate, halfSize2, ne),
   swstate << QTreeReduceDecons(folder3, nestate, halfSize3, sw),
