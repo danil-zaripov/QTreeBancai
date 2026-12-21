@@ -173,3 +173,7 @@ r; free r m;
 tree ~ QTreeLeaf(UserValue(Some(1)));
 QTreeReduce(r) ~ ((w, op_add(w)), None(), 4, tree);
 r; free r tree;
+
+SparseMatrix(1, 1, 1, 1, QTreeLeaf(UserValue(Some(7)))) ~ Dup(x, y);
+SMMask(r) ~ ((w, isSome(w)), x, y);
+r; free r x y;
